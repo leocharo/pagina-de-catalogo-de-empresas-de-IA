@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Companies - Autenticación</title>
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+    <div class="container">
+        <!-- Panel de Información -->
+        <div class="info-panel">
+            <div class="icon">🤖</div>
+            <h1>AI Companies Catalog</h1>
+            <p>Explora el directorio más completo de empresas de Inteligencia Artificial. Descubre innovadores en visión por computadora, procesamiento de lenguaje natural, robótica y más.</p>
+        </div>
+
+        <!-- Panel de Formularios -->
+        <div class="form-panel">
+            <!-- Formulario de Login -->
+            <div id="loginForm" class="form-container active">
+                <h2 class="form-title">Iniciar Sesión</h2>
+                <p class="form-subtitle">Accede a tu cuenta para gestionar empresas de IA</p>
+
+                <div id="loginAlert" class="alert"></div>
+
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="loginEmail">Correo electrónico</label>
+                        <input type="email" id="loginEmail" placeholder="tu@email.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="loginPassword">Contraseña</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="loginPassword" placeholder="••••••••" required>
+                            <button type="button" class="toggle-password" onclick="togglePassword('loginPassword')">🕶</button>
+                        </div>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="rememberMe">
+                        <label for="rememberMe">Recordarme</label>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Iniciar Sesión</button>
+                </form>
+
+                <div class="switch-form">
+                    ¿No tienes cuenta? <a onclick="switchToRegister()">Regístrate aquí</a>
+                </div>
+            </div>
+
+            <!-- Formulario de Registro -->
+            <div id="registerForm" class="form-container">
+                <h2 class="form-title">Crear Cuenta</h2>
+                <p class="form-subtitle">Únete a nuestra comunidad de entusiastas de la IA</p>
+
+                <div id="registerAlert" class="alert"></div>
+
+                <form onsubmit="handleRegister(event)">
+                    <div class="form-group">
+                        <label for="registerName">Nombre completo</label>
+                        <input type="text" id="registerName" placeholder="Juan Pérez" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="registerEmail">Correo electrónico</label>
+                        <input type="email" id="registerEmail" placeholder="tu@email.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="registerPassword">Contraseña</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="registerPassword" placeholder="Mínimo 8 caracteres" minlength="8" required>
+                            <button type="button" class="toggle-password" onclick="togglePassword('registerPassword')">👀</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="registerConfirmPassword">Confirmar contraseña</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="registerConfirmPassword" placeholder="Repite tu contraseña" required>
+                            <button type="button" class="toggle-password" onclick="togglePassword('registerConfirmPassword')">🕶</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="registerRole">Tipo de cuenta</label>
+                        <select id="registerRole" required>
+                            <option value="">Selecciona un rol</option>
+                            <option value="usuario">Usuario - Explorar catálogo de empresas</option>
+                            <option value="empresa">Empresa - Registrar mi empresa de IA</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary">Crear Cuenta</button>
+                </form>
+
+                <div class="switch-form">
+                    ¿Ya tienes cuenta? <a onclick="switchToLogin()">Inicia sesión aquí</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js" defer></script>
+</body>
+
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Empresas IA - Usuario</title>
+    <link rel="stylesheet" href="estilo_usuario.css">
+
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span>🤖</span>
+                <span>AI Companies Catalog</span>
+            </div>
+            <div class="user-menu">
+                <div class="user-info">
+                    <div class="user-avatar">👤</div>
+                    <span id="userName">Usuario</span>
+                </div>
+                <button class="btn-logout" onclick="logout()">Cerrar Sesión</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1>Explora el Futuro de la Inteligencia Artificial</h1>
+            <p>Descubre empresas innovadoras en visión por computadora, procesamiento de lenguaje natural, robótica y más.</p>
+        </section>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalCompanies">0</div>
+                <div class="stat-label">Empresas Registradas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">5</div>
+                <div class="stat-label">Categorías de IA</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">15</div>
+                <div class="stat-label">Países Representados</div>
+            </div>
+        </div>
+
+        <!-- Search and Filter -->
+        <section class="search-section">
+            <div class="search-bar">
+                <input type="text" class="search-input" id="searchInput" placeholder="Buscar empresas por nombre, tecnología o sector...">
+                <button class="btn-search" onclick="searchCompanies()">🔍 Buscar</button>
+            </div>
+
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Tipo de IA</label>
+                    <select id="filterType" onchange="filterCompanies()">
+                        <option value="">Todos los tipos</option>
+                        <option value="vision">Visión por Computadora</option>
+                        <option value="nlp">Procesamiento de Lenguaje Natural</option>
+                        <option value="robotica">Robótica</option>
+                        <option value="ml">Machine Learning</option>
+                        <option value="generativa">IA Generativa</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Sector</label>
+                    <select id="filterSector" onchange="filterCompanies()">
+                        <option value="">Todos los sectores</option>
+                        <option value="salud">Salud</option>
+                        <option value="finanzas">Finanzas</option>
+                        <option value="educacion">Educación</option>
+                        <option value="retail">Retail</option>
+                        <option value="manufactura">Manufactura</option>
+                        <option value="entretenimiento">Entretenimiento</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Companies List -->
+        <section>
+            <div class="companies-header">
+                <h2>Empresas de Inteligencia Artificial</h2>
+                <div class="view-toggle">
+                    <button class="view-btn active" onclick="changeView('grid')">⊞</button>
+                    <button class="view-btn" onclick="changeView('list')">☰</button>
+                </div>
+            </div>
+
+            <div class="companies-grid" id="companiesGrid">
+                <!-- Las empresas se cargarán aquí dinámicamente -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal de Detalles -->
+    <div class="modal" id="companyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button class="modal-close" onclick="closeModal()">✕</button>
+                <h2 id="modalCompanyName">Nombre de la Empresa</h2>
+                <p id="modalCompanySector">Sector</p>
+            </div>
+            <div class="modal-body">
+                <div class="detail-section">
+                    <h3>📋 Descripción</h3>
+                    <p id="modalDescription"></p>
+                </div>
+                <div class="detail-section">
+                    <h3>🔧 Tecnologías Utilizadas</h3>
+                    <div class="tech-list" id="modalTechnologies"></div>
+                </div>
+                <div class="detail-section">
+                    <h3>🎯 Tipo de IA</h3>
+                    <p id="modalAIType"></p>
+                </div>
+                <div class="detail-section">
+                    <h3>💡 Dato Curioso</h3>
+                    <p id="modalFunFact"></p>
+                </div>
+                <div class="detail-section">
+                    <h3>📞 Contacto</h3>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <span>🌐</span>
+                            <a href="#" id="modalWebsite" target="_blank">Sitio Web</a>
+                        </div>
+                        <div class="contact-item">
+                            <span>✉️</span>
+                            <span id="modalEmail"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="script_pagina_usuario.js" defer></script>
+</body>
+
+</html>

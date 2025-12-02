@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administrador - Catálogo IA</title>
+
+    <link rel="stylesheet" href="estilo_empresa.css">
+
+    <style>
+        /* Estilos específicos para el Admin */
+        
+        .badge-admin {
+            background: #e74c3c;
+            /* Un color rojo para distinguir al admin */
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        /* Contenedor para la gestión de categorías */
+        
+        .category-manager {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        .category-list h3 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .category-list .tech-input-container {
+            margin-bottom: 15px;
+        }
+        
+        .tech-list {
+            max-height: 250px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        /* --- NUEVOS ESTILOS PARA MODALES Y TABLAS --- */
+        /* Hace que las tarjetas de estadísticas parezcan botones */
+        
+        .quick-stats .stat-card {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .quick-stats .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+        /* Estilos de Modal (Copiados de estilo_usuario.css) */
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            animation: fadeIn 0.3s;
+        }
+        
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 900px;
+            /* Más ancho para las tablas */
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            /* Permite scroll si la tabla es larga */
+            animation: slideUp 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h2 {
+            margin: 0;
+        }
+        
+        .modal-close {
+            float: right;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s;
+        }
+        
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+        
+        .modal-body {
+            padding: 30px;
+        }
+        /* Estilos para la tabla dentro del modal */
+        
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .admin-table th,
+        .admin-table td {
+            border: 1px solid #e0e0e0;
+            padding: 12px 15px;
+            text-align: left;
+        }
+        
+        .admin-table th {
+            background-color: #f8f9fa;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .admin-table td {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .admin-table tr:nth-child(even) {
+            background-color: #fdfdfd;
+        }
+        
+        .admin-table .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+        
+        .admin-table .badge-empresa {
+            background: #e8eaf6;
+            color: #667eea;
+        }
+        
+        .admin-table .badge-usuario {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        @media (max-width: 768px) {
+            .category-manager {
+                grid-template-columns: 1fr;
+                /* Una columna en móvil */
+            }
+            .modal-content {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span>🤖</span>
+                <span>AI Companies Catalog</span>
+                <span class="badge-admin">ADMIN</span>
+            </div>
+            <div class="user-menu">
+                <div class="user-info">
+                    <div class="user-avatar">🧑‍💼</div>
+                    <span id="companyName">Administrador</span>
+                </div>
+                <button class="btn-logout" onclick="logout()">Cerrar Sesión</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div id="alertContainer"></div>
+
+        <section class="welcome-section">
+            <div class="welcome-text">
+                <h1>Panel de Administrador</h1>
+                <p>Estadísticas globales y gestión de la plataforma.</p>
+            </div>
+        </section>
+
+        <div class="quick-stats">
+            <div class="stat-card" onclick="openModal('empresasModal')">
+                <div class="stat-icon blue">🏢</div>
+                <div class="stat-info">
+                    <h3 id="totalEmpresas">0</h3>
+                    <p>Total de Empresas</p>
+                </div>
+            </div>
+            <div class="stat-card" onclick="openModal('usuariosModal')">
+                <div class="stat-icon green">👤</div>
+                <div class="stat-info">
+                    <h3 id="totalUsuarios">0</h3>
+                    <p>Total de Usuarios</p>
+                </div>
+            </div>
+            <div class="stat-card" onclick="alert('Funcionalidad para nuevas empresas (aún no implementada)')">
+                <div class="stat-icon orange">🚀</div>
+                <div class="stat-info">
+                    <h3 id="nuevasEmpresas">0</h3>
+                    <p>Nuevas Empresas (Mes)</p>
+                </div>
+            </div>
+        </div>
+
+        <section class="profile-section">
+            <div class="section-header">
+                <h2>⚙️ Gestión de Categorías</h2>
+            </div>
+
+            <div class="category-manager">
+
+                <div class="category-list">
+                    <h3>Sectores</h3>
+                    <p style="color: #666; font-size: 14px; margin-bottom: 15px;">
+                        Añade o elimina los sectores que las empresas pueden seleccionar.
+                    </p>
+
+                    <div class="tech-input-container">
+                        <input type="text" id="inputSector" class="tech-input" placeholder="Ej: Agricultura">
+                        <button type="button" class="btn-add-tech" onclick="addSector()">+ Agregar</button>
+                    </div>
+
+                    <div class="tech-list" id="sectorList">
+                    </div>
+                </div>
+
+                <div class="category-list">
+                    <h3>Tipos de IA</h3>
+                    <p style="color: #666; font-size: 14px; margin-bottom: 15px;">
+                        Añade o elimina los tipos de IA que las empresas pueden seleccionar.
+                    </p>
+
+                    <div class="tech-input-container">
+                        <input type="text" id="inputAIType" class="tech-input" placeholder="Ej: IA Cuántica">
+                        <button type="button" class="btn-add-tech" onclick="addAIType()">+ Agregar</button>
+                    </div>
+
+                    <div class="tech-list" id="aiTypeList">
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
+        <div class="modal" id="empresasModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Listado Total de Empresas</h2>
+                    <button class="modal-close" onclick="closeModal('empresasModal')">✕</button>
+                </div>
+                <div class="modal-body">
+                    <p>Aquí se listan todas las empresas registradas en la plataforma.</p>
+                    <div class="table-container" style="max-height: 50vh; overflow-y: auto;">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nombre Empresa</th>
+                                    <th>Sector</th>
+                                    <th>Email</th>
+                                </tr>
+                            </thead>
+                            <tbody id="empresasModalBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="usuariosModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Listado Total de Usuarios</h2>
+                    <button class="modal-close" onclick="closeModal('usuariosModal')">✕</button>
+                </div>
+                <div class="modal-body">
+                    <p>Aquí se listan todos los usuarios, tanto 'empresas' como 'usuarios' del catálogo.</p>
+                    <div class="table-container" style="max-height: 50vh; overflow-y: auto;">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nombre / Email</th>
+                                    <th>Rol</th>
+                                    <th>Fecha de Registro</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usuariosModalBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // --- DATOS SIMULADOS (Esto vendría de tu base de datos) ---
+
+        let sectores = [
+            'Tecnología', 'Salud', 'Finanzas', 'Educación', 'Retail',
+            'Manufactura', 'Entretenimiento', 'Investigación', 'Automotriz', 'Logística'
+        ];
+
+        let aiTypes = [
+            'Visión por Computadora', 'Procesamiento de Lenguaje Natural', 'Robótica',
+            'Machine Learning', 'IA Generativa', 'Aprendizaje por Refuerzo',
+            'IA Conversacional', 'Análisis Predictivo'
+        ];
+
+        // Datos simulados para los modales
+        let allEmpresas = [{
+            id: 1,
+            name: 'OpenAI',
+            sector: 'Tecnología',
+            email: 'info@openai.com'
+        }, {
+            id: 2,
+            name: 'DeepMind',
+            sector: 'Investigación',
+            email: 'contact@deepmind.com'
+        }, {
+            id: 3,
+            name: 'Tesla AI',
+            sector: 'Automotriz',
+            email: 'ai@tesla.com'
+        }, {
+            id: 4,
+            name: 'Hugging Face',
+            sector: 'Tecnología',
+            email: 'hello@hf.co'
+        }, {
+            id: 5,
+            name: 'Nvidia',
+            sector: 'Tecnología',
+            email: 'info@nvidia.com'
+        }];
+
+        let allUsuarios = [{
+            id: 101,
+            email: 'usuario1@gmail.com',
+            rol: 'usuario',
+            fecha: '2025-10-20'
+        }, {
+            id: 1,
+            email: 'info@openai.com',
+            rol: 'empresa',
+            fecha: '2025-10-21'
+        }, {
+            id: 102,
+            email: 'investigador@mit.edu',
+            rol: 'usuario',
+            fecha: '2025-10-22'
+        }, {
+            id: 2,
+            email: 'contact@deepmind.com',
+            rol: 'empresa',
+            fecha: '2025-10-23'
+        }, {
+            id: 103,
+            email: 'estudiante@dev.com',
+            rol: 'usuario',
+            fecha: '2025-10-24'
+        }, {
+            id: 3,
+            email: 'ai@tesla.com',
+            rol: 'empresa',
+            fecha: '2025-10-25'
+        }];
+
+        // --- INICIALIZACIÓN DE LA PÁGINA ---
+        window.onload = function() {
+            // Cargar las estadísticas globales
+            document.getElementById('totalEmpresas').textContent = allEmpresas.length;
+            document.getElementById('totalUsuarios').textContent = allUsuarios.length;
+            document.getElementById('nuevasEmpresas').textContent = '2'; // Simulado
+
+            // Cargar las listas de categorías
+            displaySectores();
+            displayAITypes();
+
+            // Cargar los datos en los modales (ocultos)
+            loadAllEmpresas();
+            loadAllUsuarios();
+        };
+
+        // --- NUEVAS FUNCIONES PARA MODALES ---
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Carga la tabla de empresas en el modal
+        function loadAllEmpresas() {
+            const tbody = document.getElementById('empresasModalBody');
+            tbody.innerHTML = ''; // Limpiar
+            allEmpresas.forEach(empresa => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${empresa.id}</td>
+                        <td>${empresa.name}</td>
+                        <td>${empresa.sector}</td>
+                        <td>${empresa.email}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Carga la tabla de usuarios en el modal
+        function loadAllUsuarios() {
+            const tbody = document.getElementById('usuariosModalBody');
+            tbody.innerHTML = ''; // Limpiar
+            allUsuarios.forEach(user => {
+                const badgeClass = user.rol === 'empresa' ? 'badge-empresa' : 'badge-usuario';
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${user.id}</td>
+                        <td>${user.email}</td>
+                        <td><span class="badge ${badgeClass}">${user.rol}</span></td>
+                        <td>${user.fecha}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Cierra los modales si se hace clic fuera del contenido
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+
+
+        // --- FUNCIONES DE GESTIÓN DE SECTORES ---
+
+        function displaySectores() {
+            const techList = document.getElementById('sectorList');
+            techList.innerHTML = sectores.map((sector, index) => `
+                <div class="tech-item">
+                    ${sector}
+                    <button type="button" onclick="removeSector(${index})">×</button>
+                </div>
+            `).join('');
+        }
+
+        function addSector() {
+            const input = document.getElementById('inputSector');
+            const sector = input.value.trim();
+
+            if (sector && !sectores.includes(sector)) {
+                sectores.push(sector);
+                displaySectores();
+                input.value = '';
+                showAlert('success', 'Sector "' + sector + '" agregado.');
+                // Aquí harías el fetch a tu backend
+            } else if (sectores.includes(sector)) {
+                showAlert('warning', 'Ese sector ya existe.');
+            }
+        }
+
+        function removeSector(index) {
+            const sector = sectores[index];
+            if (confirm(`¿Seguro que quieres eliminar el sector "${sector}"?`)) {
+                sectores.splice(index, 1);
+                displaySectores();
+                showAlert('info', 'Sector eliminado.');
+                // Aquí harías el fetch a tu backend
+            }
+        }
+
+        // --- FUNCIONES DE GESTIÓN DE TIPOS DE IA ---
+
+        function displayAITypes() {
+            const techList = document.getElementById('aiTypeList');
+            techList.innerHTML = aiTypes.map((type, index) => `
+                <div class="tech-item">
+                    ${type}
+                    <button type="button" onclick="removeAIType(${index})">×</button>
+                </div>
+            `).join('');
+        }
+
+        function addAIType() {
+            const input = document.getElementById('inputAIType');
+            const type = input.value.trim();
+
+            if (type && !aiTypes.includes(type)) {
+                aiTypes.push(type);
+                displayAITypes();
+                input.value = '';
+                showAlert('success', 'Tipo de IA "' + type + '" agregado.');
+                // Aquí harías el fetch a tu backend
+            } else if (aiTypes.includes(type)) {
+                showAlert('warning', 'Ese tipo de IA ya existe.');
+            }
+        }
+
+        function removeAIType(index) {
+            const type = aiTypes[index];
+            if (confirm(`¿Segro que quieres eliminar el tipo de IA "${type}"?`)) {
+                aiTypes.splice(index, 1);
+                displayAITypes();
+                showAlert('info', 'Tipo de IA eliminado.');
+                // Aquí harías el fetch a tu backend
+            }
+        }
+
+        // --- FUNCIONES AUXILIARES ---
+
+        function showAlert(type, message) {
+            const container = document.getElementById('alertContainer');
+            const alertClass = type === 'success' ? 'alert-success' :
+                type === 'info' ? 'alert-info' : 'alert-warning';
+
+            container.innerHTML = `
+                <div class="alert ${alertClass} show">
+                    ${message}
+                </div>
+            `;
+
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        function logout() {
+            if (confirm('¿Estás seguro de que deseas cerrar sesión como Administrador?')) {
+                // localStorage.clear();
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+
+</html>

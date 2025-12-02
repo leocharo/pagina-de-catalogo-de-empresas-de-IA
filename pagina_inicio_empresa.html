@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Empresa - Gestión</title>
+    <link rel="stylesheet" href="estilo_empresa.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span>🤖</span>
+                <span>AI Companies Catalog</span>
+                <span class="badge-company">EMPRESA</span>
+            </div>
+            <div class="user-menu">
+                <div class="user-info">
+                    <div class="user-avatar">🏢</div>
+                    <span id="companyName">Mi Empresa</span>
+                </div>
+                <button class="btn-logout" onclick="logout()">Cerrar Sesión</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div id="alertContainer"></div>
+
+        <div id="onboardingSection" class="onboarding-section active">
+            <div class="onboarding-hero">
+                <div class="icon">🚀</div>
+                <h1>¡Bienvenido al Catálogo de Empresas de IA!</h1>
+                <p>Completa la información de tu empresa para aparecer en nuestro catálogo y ser descubierto por miles de personas interesadas en Inteligencia Artificial.</p>
+            </div>
+
+            <div class="onboarding-form">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar"></div>
+                </div>
+
+                <form id="onboardingForm" onsubmit="submitOnboarding(event)">
+                    <div class="form-section">
+                        <h2>📋 Información Básica</h2>
+                        <p>Cuéntanos sobre tu empresa</p>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Nombre de la Empresa <span class="required">*</span></label>
+                                <input type="text" id="onbName" required placeholder="Ej: OpenAI" oninput="updateProgress()">
+                            </div>
+                            <div class="form-group">
+                                <label>Sector <span class="required">*</span></label>
+                                <select id="onbSector" required onchange="updateProgress()">
+                                    <option value="">Selecciona un sector</option>
+                                    <option value="Tecnología">Tecnología</option>
+                                    <option value="Salud">Salud</option>
+                                    <option value="Finanzas">Finanzas</option>
+                                    <option value="Educación">Educación</option>
+                                    <option value="Retail">Retail</option>
+                                    <option value="Manufactura">Manufactura</option>
+                                    <option value="Entretenimiento">Entretenimiento</option>
+                                    <option value="Investigación">Investigación</option>
+                                    <option value="Automotriz">Automotriz</option>
+                                    <option value="Agricultura">Agricultura</option>
+                                    <option value="Logística">Logística</option>
+                                </select>
+                            </div>
+                            <div class="form-group full-width">
+                                <label>Tipo de IA que desarrollan <span class="required">*</span></label>
+                                <select id="onbAIType" required onchange="updateProgress()">
+                                    <option value="">Selecciona el tipo principal</option>
+                                    <option value="Visión por Computadora">Visión por Computadora</option>
+                                    <option value="Procesamiento de Lenguaje Natural">Procesamiento de Lenguaje Natural (NLP)</option>
+                                    <option value="Robótica">Robótica</option>
+                                    <option value="Machine Learning">Machine Learning</option>
+                                    <option value="IA Generativa">IA Generativa</option>
+                                    <option value="Aprendizaje por Refuerzo">Aprendizaje por Refuerzo</option>
+                                    <option value="IA Conversacional">IA Conversacional (Chatbots)</option>
+                                    <option value="Análisis Predictivo">Análisis Predictivo</option>
+                                </select>
+                                <span class="form-help">Selecciona el área principal de IA en la que se especializa tu empresa</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>📝 Descripción de tu Empresa</h2>
+                        <p>Describe qué hace tu empresa y qué la hace única</p>
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label>Descripción Detallada <span class="required">*</span></label>
+                                <textarea id="onbDescription" required placeholder="Describe qué hace tu empresa, sus objetivos, servicios principales y qué problemas resuelven con IA..." rows="5" oninput="updateProgress()"></textarea>
+                                <span class="form-help">Mínimo 100 caracteres. Sé claro y específico sobre tus servicios de IA.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>🔧 Tecnologías y Herramientas</h2>
+                        <p>¿Qué tecnologías y frameworks utilizan?</p>
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label>Tecnologías Utilizadas</label>
+                                <div class="tech-input-container">
+                                    <input type="text" id="onbTechInput" class="tech-input" placeholder="Ej: TensorFlow, Python, PyTorch, AWS, Kubernetes...">
+                                    <button type="button" class="btn-add-tech" onclick="addTechnologyOnb()">+ Agregar</button>
+                                </div>
+                                <div class="tech-list" id="onbTechList"></div>
+                                <span class="form-help">Agrega las principales tecnologías, lenguajes, frameworks y plataformas que utilizan</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>📞 Información de Contacto</h2>
+                        <p>¿Cómo pueden contactarte?</p>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Sitio Web <span class="required">*</span></label>
+                                <input type="url" id="onbWebsite" required placeholder="https://www.tuempresa.com" oninput="updateProgress()">
+                                <span class="form-help">URL completa de tu sitio web</span>
+                            </div>
+                            <div class="form-group">
+                                <label>Correo de Contacto <span class="required">*</span></label>
+                                <input type="email" id="onbEmail" required placeholder="contacto@tuempresa.com" oninput="updateProgress()">
+                                <span class="form-help">Email principal para consultas</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>💡 Dato Curioso (Opcional)</h2>
+                        <p>Comparte algo interesante sobre tu empresa</p>
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label>Algo Único o Interesante</label>
+                                <textarea id="onbFunFact" placeholder="Ej: Procesamos más de 1 millón de imágenes al día con nuestros algoritmos de visión por computadora..." rows="3"></textarea>
+                                <span class="form-help">Puede ser un logro, estadística interesante, o algo que haga única a tu empresa</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-save">🚀 Publicar mi Empresa</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="dashboardSection" class="dashboard-section">
+            <section class="welcome-section">
+                <div class="welcome-text">
+                    <h1>Bienvenido a tu Panel de Empresa</h1>
+                    <p>Gestiona la información de tu empresa en el catálogo de IA</p>
+                </div>
+                <a href="#" class="btn-view-catalog" onclick="viewCatalog()">🔍 Ver Catálogo Público</a>
+            </section>
+
+            <div class="quick-stats">
+                <div class="stat-card">
+                    <div class="stat-icon blue">👁️</div>
+                    <div class="stat-info">
+                        <h3 id="viewsCount">0</h3>
+                        <p>Visualizaciones</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">✓</div>
+                    <div class="stat-info">
+                        <h3><span class="status-badge active">Publicado</span></h3>
+                        <p>Estado del Perfil</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange">📅</div>
+                    <div class="stat-info">
+                        <h3 id="lastUpdate">Hoy</h3>
+                        <p>Última Actualización</p>
+                    </div>
+                </div>
+            </div>
+
+            <section class="profile-section">
+                <div class="section-header">
+                    <h2>🏢 Perfil de tu Empresa</h2>
+                    <button class="btn-edit" id="btnEdit" onclick="toggleEditMode()">✏️ Editar Información</button>
+                </div>
+
+                <div id="displayMode" class="company-info-display">
+                    <div class="info-item">
+                        <label>Nombre de la Empresa</label>
+                        <p id="displayName">Mi Empresa de IA</p>
+                    </div>
+                    <div class="info-item">
+                        <label>Sector</label>
+                        <p id="displaySector">Tecnología</p>
+                    </div>
+                    <div class="info-item">
+                        <label>Tipo de IA</label>
+                        <p id="displayAIType">Procesamiento de Lenguaje Natural</p>
+                    </div>
+                    <div class="info-item full-width">
+                        <label>Descripción</label>
+                        <p id="displayDescription">Empresa innovadora en el desarrollo de soluciones de inteligencia artificial...</p>
+                    </div>
+                    <div class="info-item full-width">
+                        <label>Tecnologías Utilizadas</label>
+                        <div class="tech-tags" id="displayTechnologies">
+                            <span class="tech-tag">Python</span>
+                            <span class="tech-tag">TensorFlow</span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <label>Sitio Web</label>
+                        <p><a href="#" id="displayWebsite" target="_blank" style="color: #667eea;">www.miempresa.com</a></p>
+                    </div>
+                    <div class="info-item">
+                        <label>Correo de Contacto</label>
+                        <p id="displayEmail">contacto@miempresa.com</p>
+                    </div>
+                    <div class="info-item full-width">
+                        <label>Dato Curioso</label>
+                        <p id="displayFunFact">Procesamos millones de textos diariamente con nuestros algoritmos de NLP...</p>
+                    </div>
+                </div>
+
+                <div id="editMode" class="edit-form">
+                    <form id="companyForm" onsubmit="saveCompany(event)">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Nombre de la Empresa <span class="required">*</span></label>
+                                <input type="text" id="inputName" required placeholder="Ej: OpenAI">
+                            </div>
+                            <div class="form-group">
+                                <label>Sector <span class="required">*</span></label>
+                                <select id="inputSector" required>
+                                    <option value="">Selecciona un sector</option>
+                                    <option value="Tecnología">Tecnología</option>
+                                    <option value="Salud">Salud</option>
+                                    <option value="Finanzas">Finanzas</option>
+                                    <option value="Educación">Educación</option>
+                                    <option value="Retail">Retail</option>
+                                    <option value="Manufactura">Manufactura</option>
+                                    <option value="Entretenimiento">Entretenimiento</option>
+                                    <option value="Investigación">Investigación</option>
+                                    <option value="Automotriz">Automotriz</option>
+                                    <option value="Agricultura">Agricultura</option>
+                                    <option value="Logística">Logística</caloption>
+                                </select>
+                            </div>
+                            <div class="form-group full-width">
+                                <label>Tipo de IA <span class="required">*</span></label>
+                                <select id="inputAIType" required>
+                                    <option value="">Selecciona el tipo de IA</option>
+                                    <option value="Visión por Computadora">Visión por Computadora</option>
+                                    <option value="Procesamiento de Lenguaje Natural">Procesamiento de Lenguaje Natural (NLP)</option>
+                                    <option value="Robótica">Robótica</option>
+                                    <option value="Machine Learning">Machine Learning</option>
+                                    <option value="IA Generativa">IA Generativa</option>
+                                    <option value="Aprendizaje por Refuerzo">Aprendizaje por Refuerzo</option>
+                                    <option value="IA Conversacional">IA Conversacional</option>
+                                    <option value="Análisis Predictivo">Análisis Predictivo</option>
+                                </select>
+                            </div>
+                            <div class="form-group full-width">
+                                <label>Descripción de la Empresa <span class="required">*</span></label>
+                                <textarea id="inputDescription" required placeholder="Describe qué hace tu empresa, sus objetivos y servicios principales..." rows="4"></textarea>
+                            </div>
+                            <div class="form-group full-width">
+                                <label>Tecnologías Utilizadas</label>
+                                <div class="tech-input-container">
+                                    <input type="text" id="inputTech" class="tech-input" placeholder="Ej: TensorFlow, Python, AWS...">
+                                    <button type="button" class="btn-add-tech" onclick="addTechnology()">+ Agregar</button>
+                                </div>
+                                <div class="tech-list" id="techList"></div>
+                            </div>
+                            <div class="form-group">
+                                <label>Sitio Web <span class="required">*</span></label>
+                                <input type="url" id="inputWebsite" required placeholder="https://www.tuempresa.com">
+                            </div>
+                            <div class="form-group">
+                                <label>Correo de Contacto <span class="required">*</span></label>
+                                <input type="email" id="inputEmail" required placeholder="contacto@tuempresa.com">
+                            </div>
+                            <div class="form-group full-width">
+                                <label>Dato Curioso</label>
+                                <textarea id="inputFunFact" placeholder="Comparte algo interesante sobre tu empresa..." rows="3"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="btn-cancel" onclick="cancelEdit()">Cancelar</button>
+                            <button type="submit" class="btn-save">💾 Guardar Cambios</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="script_empresa.js" defer></script>
+</body>
+
+</html>
